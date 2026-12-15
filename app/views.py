@@ -123,12 +123,13 @@ def editProfile(request):
     mobile = request.POST.get("mobile")
     email = request.POST.get("email")
     photo = request.FILES.get("photo")
-    request.session['email']=email
     userData.name = name
     userData.mobile = mobile
     userData.email = email
-    userData.photo = photo
+    if photo:
+      userData.photo = photo
     userData.save()
+    request.session['email'] = email
     messages.success(request, "Profile Update Successful")
     return redirect("/home")
   return render(request, "editProfile.html",{"userData":userData})
@@ -196,18 +197,31 @@ def verifyOtp(request):
 
 def updatePassword(request):
   if request.method == "POST":
-    pwd = request.POST.get("pwd")
-    cpwd = request.POST.get("cpwd")
+    otp = request.session.get("otp")
+    if not otp:
+      messages.error(request, "Please verify your OTP first.")
+      return redirect("/verifyOtp")
+
     try:
-      userData = Customer.objects.get(otp = request.session.get("otp"))      
-      if pwd==cpwd:
-        userData.otp = ""
-        userData.pwd = make_password(cpwd)
-        userData.save()              
-      messages.success(request, "Password Has Been Changed")
-      return redirect('/login')
-    except:
-      messages.error(request, "Enter Valid Confirm Password")
+      userData = Customer.objects.get(otp=otp)
+    except Customer.DoesNotExist:
+      request.session.pop("otp", None)
+      messages.error(request, "Your OTP is invalid. Please request a new one.")
+      return redirect("/forgotPassword")
+
+    pwd = request.POST.get("pwd", "")
+    cpwd = request.POST.get("cpwd", "")
+    if not pwd or pwd != cpwd:
+      messages.error(request, "Passwords do not match.")
+      return render(request, "updatePassword.html", status=400)
+
+    userData.pwd = make_password(pwd)
+    userData.otp = ""
+    userData.save(update_fields=["pwd", "otp"])
+    request.session.pop("otp", None)
+    messages.success(request, "Password has been changed.")
+    return redirect("/login")
+
   return render(request, "updatePassword.html")
 
 @userAuth
