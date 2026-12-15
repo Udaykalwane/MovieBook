@@ -105,16 +105,36 @@ def editMovie(request):
   return render(request,"editMovie.html",{"movieData":movieData})
 
 def reg(request):
-  if request.method == "POST":    
-    name = request.POST.get("name")
-    mobile = request.POST.get("mobile")
-    email = request.POST.get("email")
-    pwd = make_password(request.POST.get("pwd"))
+  if request.method == "POST":
+    name = (request.POST.get("name") or "").strip()
+    mobile = (request.POST.get("mobile") or "").strip()
+    email = (request.POST.get("email") or "").strip()
+    password = request.POST.get("pwd") or ""
     photo = request.FILES.get("photo")
+
+    if not all([name, mobile, email, password]):
+      messages.error(request, "Please complete all required fields.")
+      return render(request, "reg.html")
+
+    if len(password) < 8:
+      messages.error(request, "Password must contain at least 8 characters.")
+      return render(request, "reg.html")
+
     if Customer.objects.filter(email=email).exists():
       messages.error(request, "Email Already Registered")
       return redirect("/reg")
-    Customer(name=name,mobile=mobile,email=email,pwd=pwd,photo=photo).save()
+
+    if Customer.objects.filter(mobile=mobile).exists():
+      messages.error(request, "Mobile number already registered.")
+      return redirect("/reg")
+
+    Customer(
+      name=name,
+      mobile=mobile,
+      email=email,
+      pwd=make_password(password),
+      photo=photo
+    ).save()
     messages.success(request, "Registration Successful")
     return redirect("/login")
   return render(request, "reg.html")
@@ -140,8 +160,11 @@ def editProfile(request):
 
 def login(request):
   if request.method == "POST":
-    email = request.POST.get("email")
-    pwd = request.POST.get("pwd")
+    email = (request.POST.get("email") or "").strip()
+    pwd = request.POST.get("pwd") or ""
+    if not email or not pwd:
+      messages.error(request, "Please enter your email and password.")
+      return render(request, "login.html")
     try:
       userData = Customer.objects.get(email=email)
       if check_password(pwd, userData.pwd) and userData.role=="user":
