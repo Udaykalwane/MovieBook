@@ -25,13 +25,14 @@
     ">
 
         <h2 style="margin-bottom:15px; font-weight:600;">
-            Payment Successful 
+            Demo Booking Confirmed 
         </h2>
 
         <p style="margin-bottom:30px; opacity:0.9;">
-            Your ticket has been booked successfully.
+            Your demo booking has been created. No payment was collected.
         </p>
 
+        <p style="margin-bottom:24px; opacity:0.9;">Booking ID: #{{ order.id }}<br>Movie: {{ movieData.title }}<br>Amount: ₹{{ order.amount }}<br>Status: Demo booking · Payment not collected</p>
         <a href="{% url 'my_booking' %}"
            style="
             display:inline-block;
