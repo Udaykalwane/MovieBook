@@ -92,18 +92,18 @@
           </a>
 
           <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
-            <li><a class="dropdown-item" href="editProfile">Edit Profile</a></li>
+            <li><a class="dropdown-item" href="/editProfile">Edit Profile</a></li>
             <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">Logout</a></li>
           </ul>
         </div>
 
       
-             {% if userData %}
-               <img src="{{ userData.photo.url }}" height="48"
+             {% if userData and userData.photo %}
+               <img src="{{ userData.photo.url }}" alt="Profile photo" height="48"
                     class="rounded-circle ms-2"
                     style="width:48px;object-fit:cover;border:2px solid white;">
-              {% elif adminData %}
-                  <img src="{{ adminData.photo.url }}" height="48"
+              {% elif adminData and adminData.photo %}
+                  <img src="{{ adminData.photo.url }}" alt="Profile photo" height="48"
                        class="rounded-circle ms-2"
                        style="width:48px;object-fit:cover;border:2px solid white;">
               {% endif %}
@@ -115,12 +115,12 @@
         <a class="btn btn-outline-light fw-bold px-3 me-2"
            style="border-radius:30px;"
            
-           href="reg">Registration</a>
+           href="/reg">Registration</a>
 
         
         <a class="btn fw-bold px-3"
            style="background:#ffc107;border-radius:30px;"
-           href="login">Login</a>
+           href="/login/">Login</a>
 
       {% endif %}
 
