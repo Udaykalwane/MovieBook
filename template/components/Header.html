@@ -29,7 +29,7 @@
              style="transition:.3s;"
              onmouseover="this.style.color='#ffc107'"
              onmouseout="this.style.color='white'"
-             href="{% url 'home' %}">Home</a>
+             href="{% if userData or adminData %}{% url 'home' %}{% else %}/{% endif %}">Home</a>
         </li>
 
 
@@ -72,12 +72,22 @@
       </ul>
 
       
-      <input type="text" name="search" id="search"
-             placeholder="Search movies..."
-             class="form-control mx-4"
-             style="border-radius:30px;padding:8px 15px;border:none;
-                    width:260px;
-                    box-shadow:0 0 12px rgba(0,0,0,0.15);">
+      <form method="get"
+            action="{% if userData %}{% url 'home' %}{% else %}/{% endif %}"
+            class="d-flex mx-lg-3 my-2 my-lg-0">
+        <input type="search" name="search" id="search"
+               value="{{ search_query|default:'' }}"
+               placeholder="Search movies..."
+               aria-label="Search movies"
+               class="form-control"
+               style="border-radius:30px 0 0 30px;padding:8px 15px;border:none;
+                      width:220px;
+                      box-shadow:0 0 12px rgba(0,0,0,0.15);">
+        <button type="submit" class="btn fw-bold"
+                style="background:#ffc107;border-radius:0 30px 30px 0;">
+          Search
+        </button>
+      </form>
 
       {% if userData or adminData %}
 
