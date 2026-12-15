@@ -1,86 +1,67 @@
 # MovieBook
 
-A movie ticket booking web application built with Django. Users can browse movies, create an account, sign in, view movie details, and make demo bookings.
+A Django-powered movie ticket booking web application. Visitors can explore movies, create an account, view movie details, and complete a demonstration booking flow.
 
-## Live Demo
-
-**[Open MovieBook](https://moviebook-udaykalwane.onrender.com)**
-
-> This is a portfolio demonstration. Ticket bookings are simulated; no real payment is collected.
+<p align="center">
+  <a href="https://moviebook-udaykalwane.onrender.com/"><strong>Live Demo</strong></a>
+  ·
+  <a href="https://github.com/Udaykalwane/MovieBook"><strong>Source Code</strong></a>
+</p>
 
 ## Screenshots
 
-### Homepage
-![MovieBook Homepage](homepages.png)
+| Homepage | Offers |
+|---|---|
+| ![MovieBook homepage](homepages.png) | ![Offers page](Offers.png) |
 
-### Offers
-![MovieBook Offers Page](Offers.png)
-
-### About
-![MovieBook About Page](About.png)
+![About page](About.png)
 
 ## Features
 
-- User registration and login
-- Browse available movies and view movie details
-- Movie ticket booking flow
-- View booking history in **My Bookings**
-- Demo booking confirmation with a booking reference
-- Responsive web interface
-- Production deployment with Render
+- User registration and login.
+- Browse the movie catalogue and view movie details.
+- Movie ticket booking demonstration flow.
+- Booking history in the **My Bookings** area.
+- Booking confirmation with a reference.
+- Responsive interface.
+- Hosted public demo on Render.
 
-## Tech Stack
+## Technology Stack
 
-- **Backend:** Python, Django
-- **Frontend:** HTML, CSS, JavaScript
-- **Deployment:** Render, Gunicorn, WhiteNoise
-- **Supporting packages:** python-dotenv, Pillow
-- **Database support:** PostgreSQL driver and database URL configuration packages are included
+| Layer | Tools |
+|---|---|
+| Backend | Python, Django |
+| Frontend | HTML, CSS, JavaScript |
+| Deployment | Render, Gunicorn, WhiteNoise |
+| Supporting libraries | python-dotenv, Pillow |
+| Database | Django database backend; PostgreSQL support packages included |
 
 ## Run Locally
 
-1. Clone the repository:
+**Requirements:** Python and Git.
 
-   ```bash
-   git clone https://github.com/Udaykalwane/MovieBook.git
-   cd MovieBook
-   ```
+```powershell
+git clone https://github.com/Udaykalwane/MovieBook.git
+cd MovieBook
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-2. Create and activate a virtual environment:
+Create a local `.env` file and configure the environment variables required by the project. Use a private Django secret key and never commit credentials.
 
-   **Windows (PowerShell):**
-   ```powershell
-   python -m venv venv
-   .\\venv\\Scripts\\Activate.ps1
-   ```
+```powershell
+python manage.py migrate
+python manage.py runserver
+```
 
-   **macOS / Linux:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+Open **http://127.0.0.1:8000/** for local development. Recruiters and other visitors can use the [public MovieBook demo](https://moviebook-udaykalwane.onrender.com/).
 
-3. Install dependencies:
+## Skills Demonstrated
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Django views and URL routing, user authentication, database-backed application flows, frontend integration, environment-based configuration, and deployment with Gunicorn and Render.
 
-4. Configure the environment variables required by the project in a local `.env` file. Do not commit secret keys, passwords, or API credentials.
+## Author
 
-5. Apply migrations and start the development server:
-
-   ```bash
-   python manage.py migrate
-   python manage.py runserver
-   ```
-
-6. **For recruiters and other visitors:** use the [public MovieBook demo](https://moviebook-udaykalwane.onrender.com/).
-
-## Demo Booking Note
-
-The live portfolio demo confirms bookings without processing a payment. The confirmation is for demonstration purposes only and does not represent a paid ticket.
-
-## Repository
-
-[View the source code on GitHub](https://github.com/Udaykalwane/MovieBook)
+**Uday Kalwane** · [GitHub](https://github.com/Udaykalwane)
