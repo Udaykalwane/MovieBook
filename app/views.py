@@ -50,28 +50,39 @@ def mybooking(request):
 
 @adminAuth
 def dashboard(request):
-  adminData = Customer.objects.get(email=request.session.get("email"))  
+  adminData = Customer.objects.get(email=request.session.get("email"))
   if request.method == "POST":
+    movie_id = request.POST.get("movieId")
+    if movie_id:
+      request.session["movieId"] = movie_id
+      return redirect("/editMovie")
+
     title = request.POST.get("title")
     description = request.POST.get("description")
     price = request.POST.get("price")
     date = request.POST.get("date")
     time = request.POST.get("time")
     banner = request.FILES.get("banner")
-    Movie(title = title,description = description,price = price, date = date,time = time ,banner = banner).save()
-    messages.error(request, "movie Added Successful")
+    if not all([title, description, price, date, time]):
+      messages.error(request, "Please complete all movie details.")
+      return redirect("/dashboard")
+    Movie(
+      title=title,
+      description=description,
+      price=price,
+      date=date,
+      time=time,
+      banner=banner
+    ).save()
+    messages.success(request, "Movie added successfully.")
     return redirect("/dashboard")
-  if request.method == "POST":
-    movieId = request.POST.get("movieId")
-    request.session["movieId"] = movieId
-    return redirect("/editMovie")
-  if adminData.role=="admin":
-    movieData = Movie.objects.all()
-    return render(request, "dashboard.html",{"adminData":adminData,  "movieData":movieData})  
+
+  movieData = Movie.objects.all()
+  return render(request, "dashboard.html", {"adminData": adminData, "movieData": movieData})  
 
 @adminAuth
 def editMovie(request):
-  movieData = Movie.objects.get(id= request.session.get("movieId"))
+  movieData = get_object_or_404(Movie, id=request.session.get("movieId"))
   if request.method=="POST":
     title = request.POST.get("title")
     date = request.POST.get("date")
@@ -82,7 +93,8 @@ def editMovie(request):
     movieData.date = date
     movieData.time = time
     movieData.description = description
-    movieData.banner = banner
+    if banner:
+      movieData.banner = banner
     movieData.save()
     messages.error(request, "Movie Updated Successful")
     return redirect("/dashboard")
