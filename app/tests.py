@@ -53,3 +53,52 @@ class PasswordResetTests(TestCase):
         self.assertRedirects(response, "/verifyOtp")
         self.customer.refresh_from_db()
         self.assertTrue(check_password("OldPassword123", self.customer.pwd))
+
+
+class RegistrationTests(TestCase):
+    def test_registration_rejects_missing_required_fields(self):
+        response = self.client.post("/reg", {})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Customer.objects.count(), 0)
+
+    def test_registration_creates_customer_with_hashed_password(self):
+        response = self.client.post(
+            "/reg",
+            {
+                "name": "New Test User",
+                "mobile": "9876501234",
+                "email": "new-test@example.com",
+                "pwd": "StrongPass123",
+            },
+        )
+
+        self.assertRedirects(response, "/login")
+        customer = Customer.objects.get(email="new-test@example.com")
+        self.assertTrue(check_password("StrongPass123", customer.pwd))
+
+    def test_registration_rejects_duplicate_mobile(self):
+        Customer.objects.create(
+            name="Existing User",
+            mobile="9876501234",
+            email="existing@example.com",
+            pwd=make_password("ExistingPass123"),
+        )
+
+        response = self.client.post(
+            "/reg",
+            {
+                "name": "Another User",
+                "mobile": "9876501234",
+                "email": "another@example.com",
+                "pwd": "StrongPass123",
+            },
+        )
+
+        self.assertRedirects(response, "/reg")
+        self.assertEqual(Customer.objects.count(), 1)
+
+    def test_login_rejects_missing_credentials_without_server_error(self):
+        response = self.client.post("/login", {})
+
+        self.assertEqual(response.status_code, 200)
