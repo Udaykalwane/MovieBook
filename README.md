@@ -8,6 +8,17 @@ A movie ticket booking web application built with Django. Users can browse movie
 
 > This is a portfolio demonstration. Ticket bookings are simulated; no real payment is collected.
 
+## Screenshots
+
+### Homepage
+![MovieBook Homepage](homepages.png)
+
+### Offers
+![MovieBook Offers Page](Offers.png)
+
+### About
+![MovieBook About Page](About.png)
+
 ## Features
 
 - User registration and login
@@ -40,7 +51,7 @@ A movie ticket booking web application built with Django. Users can browse movie
    **Windows (PowerShell):**
    ```powershell
    python -m venv venv
-   .\venv\Scripts\Activate.ps1
+   .\\venv\\Scripts\\Activate.ps1
    ```
 
    **macOS / Linux:**
