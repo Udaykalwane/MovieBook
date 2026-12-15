@@ -31,12 +31,12 @@
                 <div class="card-body p-4">
 
                     <h4 class="fw-bold text-dark mb-3">
-                        {{ movieData.movie_name }}
+                        {{ movieData.movie.title }}
                     </h4>
 
                     <div class="mb-3">
-                        <span class="badge bg-success fs-6 px-3 py-2 shadow-sm">
-                            ₹ {{ movieData.amount }} /-
+                        <span class="badge {% if movieData.paid %}bg-success{% else %}bg-warning text-dark{% endif %} fs-6 px-3 py-2 shadow-sm">
+                            ₹ {{ movieData.amount }} · {% if movieData.paid %}Paid{% else %}Pending{% endif %}
                         </span>
                     </div>
 

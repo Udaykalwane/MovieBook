@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Customer,Movie,Like,Comment,Order
 from django.http import JsonResponse
 from django.contrib import messages
@@ -20,53 +20,69 @@ def index(request):
   movieData = Movie.objects.all()
   return render(request, "index.html",{"movieData":movieData})
 
+@userAuth
 def offers(request):
   email = request.session.get('email')
   userData = Customer.objects.get(email=email)
-  return render(request, "offers.html",{"userData": userData})
+  return render(request, "Offers.html",{"userData": userData})
 
+@userAuth
 def about(request):
   email = request.session.get('email')
   userData = Customer.objects.get(email=email)
-  return render(request, "about.html",{"userData": userData})
+  return render(request, "About.html",{"userData": userData})
 
+@userAuth
 def contact(request):
   email = request.session.get('email')
   userData = Customer.objects.get(email=email)
-  return render(request, "contact.html",{"userData": userData})
+  return render(request, "Contact.html",{"userData": userData})
 
+@userAuth
 def mybooking(request):
   email = request.session.get('email')
   userData = Customer.objects.get(email=email)
-  orderData = Order.objects.all()
+  orderData = Order.objects.filter(user=userData).select_related('movie').order_by('-created_at')
   return render(request,"MyBooking.html",{"orderData":orderData,"userData": userData})
 
 
 
 
-# @adminAuth
+@adminAuth
 def dashboard(request):
-  adminData = Customer.objects.get(email=request.session.get("email"))  
+  adminData = Customer.objects.get(email=request.session.get("email"))
   if request.method == "POST":
+    movie_id = request.POST.get("movieId")
+    if movie_id:
+      request.session["movieId"] = movie_id
+      return redirect("/editMovie")
+
     title = request.POST.get("title")
     description = request.POST.get("description")
     price = request.POST.get("price")
     date = request.POST.get("date")
     time = request.POST.get("time")
     banner = request.FILES.get("banner")
-    Movie(title = title,description = description,price = price, date = date,time = time ,banner = banner).save()
-    messages.error(request, "movie Added Successful")
+    if not all([title, description, price, date, time]):
+      messages.error(request, "Please complete all movie details.")
+      return redirect("/dashboard")
+    Movie(
+      title=title,
+      description=description,
+      price=price,
+      date=date,
+      time=time,
+      banner=banner
+    ).save()
+    messages.success(request, "Movie added successfully.")
     return redirect("/dashboard")
-  if request.method == "POST":
-    movieId = request.POST.get("movieId")
-    request.session["movieId"] = movieId
-    return redirect("/editMovie")
-  if adminData.role=="admin":
-    movieData = Movie.objects.all()
-    return render(request, "dashboard.html",{"adminData":adminData,  "movieData":movieData})  
 
+  movieData = Movie.objects.all()
+  return render(request, "dashboard.html", {"adminData": adminData, "movieData": movieData})  
+
+@adminAuth
 def editMovie(request):
-  movieData = Movie.objects.get(id= request.session.get("movieId"))
+  movieData = get_object_or_404(Movie, id=request.session.get("movieId"))
   if request.method=="POST":
     title = request.POST.get("title")
     date = request.POST.get("date")
@@ -77,7 +93,8 @@ def editMovie(request):
     movieData.date = date
     movieData.time = time
     movieData.description = description
-    movieData.banner = banner
+    if banner:
+      movieData.banner = banner
     movieData.save()
     messages.error(request, "Movie Updated Successful")
     return redirect("/dashboard")
@@ -198,7 +215,7 @@ def home(request):
     email = request.session.get('email')
     userData = Customer.objects.get(email=email)
     movieData = Movie.objects.all()
-    return render(request, "home.html", {"userData": userData,"movieData":movieData})
+    return render(request, "Home.html", {"userData": userData,"movieData":movieData})
 
 @userAuth
 def singlePage(request):
@@ -213,10 +230,14 @@ def singlePage(request):
     })
 
 
+@userAuth
 def buy_now(request, movie_id):
   email = request.session.get('email')
   userData = Customer.objects.get(email=email)
-  movieData = Movie.objects.get(id=movie_id)
+  movieData = get_object_or_404(Movie, id=movie_id)
+  if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
+    messages.error(request, 'Online payment is not configured yet. Please contact the administrator.')
+    return redirect('/home')
   order_amount = int(movieData.price * 100)
   order_currency = 'INR'
   razorpay_order = client.order.create(dict(
@@ -233,17 +254,27 @@ def buy_now(request, movie_id):
   context = {
     'product': movieData.title,
     'order_id': razorpay_order['id'],
-    'amount': order.amount,
+    'amount': order_amount,
     'razorpay_key': settings.RAZORPAY_KEY_ID
   }
   
   return render(request, "payment.html", {"context":context,"movieData":movieData,"userData":userData})
 
 
+@userAuth
 def payment_success(request):
   payment_id = request.GET.get('payment_id')
   order_id = request.GET.get('order_id')
   signature = request.GET.get('signature')
+  if not all([payment_id, order_id, signature]):
+    return render(request, "failed.html")
+
+  userData = get_object_or_404(Customer, email=request.session.get('email'))
+  order = get_object_or_404(
+    Order,
+    razorpay_order_id=order_id,
+    user=userData
+  )
   params_dict = {
     'razorpay_order_id': order_id,
     'razorpay_payment_id': payment_id,
@@ -251,14 +282,12 @@ def payment_success(request):
   }
   try:
     client.utility.verify_payment_signature(params_dict)
-    order = Order.objects.get(razorpay_order_id=order_id)
     order.razorpay_payment_id = payment_id
     order.paid = True
-    order.save()
+    order.save(update_fields=['razorpay_payment_id', 'paid'])
     return render(request, "success.html")
-  except:
+  except Exception:
     return render(request, "failed.html")
-
 
 def logout(request):
   request.session.flush()
