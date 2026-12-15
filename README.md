@@ -8,8 +8,6 @@ A Django-powered movie ticket booking web application. Visitors can explore movi
   <a href="https://github.com/Udaykalwane/MovieBook"><strong>Source Code</strong></a>
 </p>
 
-> **Portfolio demo:** bookings are simulated for demonstration. No real ticket payment or paid ticket issuance is provided.
-
 ## Screenshots
 
 | Homepage | Offers |
@@ -59,13 +57,6 @@ python manage.py runserver
 ```
 
 Open **http://127.0.0.1:8000/** for local development. Recruiters and other visitors can use the [public MovieBook demo](https://moviebook-udaykalwane.onrender.com/).
-
-## Demo Limitations
-
-- The booking flow is for portfolio demonstration only.
-- Online payment processing is not configured.
-- A demo booking confirmation should not be treated as a paid cinema ticket.
-- The free hosted service may take a short time to wake up after inactivity.
 
 ## Skills Demonstrated
 
