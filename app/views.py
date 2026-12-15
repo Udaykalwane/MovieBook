@@ -232,34 +232,22 @@ def singlePage(request):
 
 @userAuth
 def buy_now(request, movie_id):
-  email = request.session.get('email')
-  userData = Customer.objects.get(email=email)
+  userData = Customer.objects.get(email=request.session.get('email'))
   movieData = get_object_or_404(Movie, id=movie_id)
-  if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
-    messages.error(request, 'Online payment is not configured yet. Please contact the administrator.')
-    return redirect('/home')
-  order_amount = int(movieData.price * 100)
-  order_currency = 'INR'
-  razorpay_order = client.order.create(dict(
-    amount=order_amount,
-    currency=order_currency,
-    payment_capture=1
-  ))
-  order = Order.objects.create(
-    movie_id=movieData.id,
-    user_id= request.session.get('user_id'),
-    amount=movieData.price,
-    razorpay_order_id=razorpay_order['id']
-  )
-  context = {
-    'product': movieData.title,
-    'order_id': razorpay_order['id'],
-    'amount': order_amount,
-    'razorpay_key': settings.RAZORPAY_KEY_ID
-  }
-  
-  return render(request, "payment.html", {"context":context,"movieData":movieData,"userData":userData})
 
+  # Portfolio demo booking: no payment is processed or collected.
+  order = Order.objects.create(
+    movie=movieData,
+    user=userData,
+    amount=movieData.price,
+    razorpay_order_id="",
+    paid=False
+  )
+  return render(request, "success.html", {
+    "movieData": movieData,
+    "order": order,
+    "demo_booking": True
+  })
 
 @userAuth
 def payment_success(request):
