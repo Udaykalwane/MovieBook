@@ -17,26 +17,30 @@ client = razorpay.Client(
 )
 
 def index(request):
-  movieData = Movie.objects.all()
-  return render(request, "index.html",{"movieData":movieData})
+  search_query = request.GET.get("search", "").strip()
+  movieData = Movie.objects.filter(title__icontains=search_query) if search_query else Movie.objects.all()
+  return render(request, "index.html", {
+    "movieData": movieData,
+    "search_query": search_query,
+  })
 
-@userAuth
+
 def offers(request):
-  email = request.session.get('email')
-  userData = Customer.objects.get(email=email)
-  return render(request, "Offers.html",{"userData": userData})
+  email = request.session.get("email")
+  userData = Customer.objects.filter(email=email).first() if email else None
+  return render(request, "Offers.html", {"userData": userData})
 
-@userAuth
+
 def about(request):
-  email = request.session.get('email')
-  userData = Customer.objects.get(email=email)
-  return render(request, "About.html",{"userData": userData})
+  email = request.session.get("email")
+  userData = Customer.objects.filter(email=email).first() if email else None
+  return render(request, "About.html", {"userData": userData})
 
-@userAuth
+
 def contact(request):
-  email = request.session.get('email')
-  userData = Customer.objects.get(email=email)
-  return render(request, "Contact.html",{"userData": userData})
+  email = request.session.get("email")
+  userData = Customer.objects.filter(email=email).first() if email else None
+  return render(request, "Contact.html", {"userData": userData})
 
 @userAuth
 def mybooking(request):
@@ -228,8 +232,13 @@ def updatePassword(request):
 def home(request):
     email = request.session.get('email')
     userData = Customer.objects.get(email=email)
-    movieData = Movie.objects.all()
-    return render(request, "Home.html", {"userData": userData,"movieData":movieData})
+    search_query = request.GET.get("search", "").strip()
+    movieData = Movie.objects.filter(title__icontains=search_query) if search_query else Movie.objects.all()
+    return render(request, "Home.html", {
+        "userData": userData,
+        "movieData": movieData,
+        "search_query": search_query,
+    })
 
 @userAuth
 def singlePage(request):
