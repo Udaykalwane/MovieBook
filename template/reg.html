@@ -50,22 +50,22 @@
                         <form method="post" enctype="multipart/form-data">
                             {% csrf_token %}
 
-                            <input type="text" name="name"
+                            <input type="text" name="name" required
                                    class="form-control my-2"
                                    placeholder="Enter your name"
                                    style="border-radius:30px;padding:10px 15px;border:none;">
 
-                            <input type="text" name="mobile"
+                            <input type="tel" name="mobile" required
                                    class="form-control my-2"
                                    placeholder="Enter your mobile"
                                    style="border-radius:30px;padding:10px 15px;border:none;">
 
-                            <input type="email" name="email"
+                            <input type="email" name="email" required
                                    class="form-control my-2"
                                    placeholder="Enter your email"
                                    style="border-radius:30px;padding:10px 15px;border:none;">
 
-                            <input type="password" name="pwd"
+                            <input type="password" name="pwd" required minlength="8
                                    class="form-control my-2"
                                    placeholder="Create password"
                                    style="border-radius:30px;padding:10px 15px;border:none;">
