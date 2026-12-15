@@ -30,6 +30,9 @@
     <div class="container text-center text-white mt-4">
         <h2 style="font-weight:700;letter-spacing:1px;"> Now Showing Movies</h2>
         <p style="opacity:.8;">Book your favourite movies in seconds</p>
+        {% if search_query %}
+            <p class="mb-0">Search results for "{{ search_query }}"</p>
+        {% endif %}
     </div>
 
   
@@ -88,6 +91,11 @@
 
             </div>
 
+        {% empty %}
+            <div class="col-12 text-center text-white py-5">
+                <h4>No movies found</h4>
+                <p>Try searching with a different movie title.</p>
+            </div>
         {% endfor %}
 
         </div>
