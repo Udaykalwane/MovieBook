@@ -75,9 +75,7 @@ A movie ticket booking web application built with Django. Users can browse movie
    python manage.py runserver
    ```
 
-6. Open **http://127.0.0.1:8000/** in your browser to access the local development version.
-
-   **For recruiters and other visitors:** use the [public MovieBook demo](https://moviebook-udaykalwane.onrender.com/).
+6. **For recruiters and other visitors:** use the [public MovieBook demo](https://moviebook-udaykalwane.onrender.com/).
 
 ## Demo Booking Note
 
