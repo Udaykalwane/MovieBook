@@ -5,6 +5,7 @@ from app import password_reset
 urlpatterns = [
     path('', views.index),
     path('reg', views.reg, name="reg"),
+    path('login', views.login),
     path('login/', views.login),
     path('dashboard', views.dashboard),
     path('editMovie', views.editMovie),
